@@ -6,244 +6,518 @@
 <title>🐧 Пингвинёнок для Марины</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  
+
+  html, body { height: 100%; }
+
   body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    background: linear-gradient(180deg, #a8e6ff 0%, #e0f7ff 50%, #ffffff 100%);
+    background: linear-gradient(180deg, #7ec8e3 0%, #b3e5f5 45%, #e6f7ff 100%);
     font-family: 'Comic Sans MS', 'Segoe UI', sans-serif;
     overflow: hidden;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
-  }
-
-  h1 {
-    color: #1a6fa8;
-    font-size: clamp(1.2rem, 4vw, 2rem);
-    margin-bottom: 10px;
-    text-align: center;
-    text-shadow: 2px 2px 0 #fff;
-  }
-
-  .hint {
-    color: #4a90b8;
-    font-size: clamp(0.9rem, 2.5vw, 1.1rem);
-    margin-bottom: 20px;
-    animation: pulse 2s infinite;
-  }
-
-  @keyframes pulse {
-    0%, 100% { opacity: 0.6; transform: scale(1); }
-    50% { opacity: 1; transform: scale(1.05); }
-  }
-
-  .penguin-container {
     position: relative;
-    cursor: pointer;
-    transition: transform 0.15s ease;
-    z-index: 10;
   }
 
-  .penguin-container:hover { transform: scale(1.05); }
-  .penguin-container:active { transform: scale(0.95); }
-
-  .penguin {
-    width: clamp(180px, 40vw, 260px);
-    height: auto;
-    filter: drop-shadow(0 10px 15px rgba(0,0,0,0.15));
-    animation: wiggle 3s ease-in-out infinite;
-  }
-
-  @keyframes wiggle {
-    0%, 100% { transform: rotate(-2deg); }
-    50% { transform: rotate(2deg); }
-  }
-
-  .sign {
+  /* ---- ОБЛАКА ---- */
+  .cloud {
     position: absolute;
-    top: -80px;
-    left: 50%;
-    transform: translateX(-50%) scale(0) rotate(-10deg);
-    background: #fff8dc;
-    border: 4px solid #8b5a2b;
-    border-radius: 12px;
-    padding: 15px 25px;
-    font-size: clamp(1rem, 3vw, 1.4rem);
-    font-weight: bold;
-    color: #d6336c;
-    white-space: nowrap;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
-    transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
-    opacity: 0;
+    background: #fff;
+    border-radius: 100px;
+    opacity: 0.85;
+    filter: blur(1px);
+    animation: drift linear infinite;
+  }
+  .cloud::before, .cloud::after {
+    content: '';
+    position: absolute;
+    background: #fff;
+    border-radius: 50%;
+  }
+  .cloud::before { width: 60%; height: 120%; top: -50%; left: 10%; }
+  .cloud::after { width: 50%; height: 100%; top: -35%; right: 10%; }
+
+  @keyframes drift {
+    from { transform: translateX(-20vw); }
+    to { transform: translateX(120vw); }
+  }
+
+  /* ---- СНЕЖИНКИ ---- */
+  .snow {
+    position: absolute;
+    top: -20px;
+    color: #fff;
+    font-size: 1rem;
+    opacity: 0.9;
+    animation: fall linear infinite;
     pointer-events: none;
   }
+  @keyframes fall {
+    to { transform: translateY(105vh) rotate(360deg); }
+  }
 
-  .sign::after {
+  /* ---- ЗАГОЛОВОК ---- */
+  h1 {
+    color: #1a6fa8;
+    font-size: clamp(1.1rem, 3.6vw, 1.8rem);
+    margin-top: 18px;
+    text-align: center;
+    text-shadow: 2px 2px 0 #fff, 0 0 20px #fff;
+    z-index: 5;
+  }
+  .hint {
+    color: #2e86ab;
+    font-size: clamp(0.8rem, 2.4vw, 1rem);
+    margin-top: 6px;
+    text-align: center;
+    animation: pulse 2s infinite;
+    z-index: 5;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  /* ---- СЦЕНА ---- */
+  .scene {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    max-width: 900px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  /* ---- ЛЬДИНА ---- */
+  .ice {
+    position: absolute;
+    bottom: 8%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: clamp(280px, 70vw, 560px);
+    height: clamp(60px, 12vw, 100px);
+    background: linear-gradient(180deg, #ffffff 0%, #d4f1ff 40%, #a8dced 100%);
+    border-radius: 50% 50% 45% 45% / 70% 70% 100% 100%;
+    box-shadow:
+      inset 0 -12px 20px rgba(120,190,220,0.5),
+      inset 0 8px 15px rgba(255,255,255,0.9),
+      0 15px 30px rgba(60,140,180,0.25);
+    z-index: 3;
+    animation: bobIce 4s ease-in-out infinite;
+  }
+  .ice::before {
+    content: '';
+    position: absolute;
+    top: 8px; left: 15%;
+    width: 30%; height: 30%;
+    background: rgba(255,255,255,0.8);
+    border-radius: 50%;
+    filter: blur(2px);
+  }
+  .ice::after {
     content: '';
     position: absolute;
     bottom: -18px;
     left: 50%;
     transform: translateX(-50%);
-    width: 0;
-    height: 0;
-    border-left: 15px solid transparent;
-    border-right: 15px solid transparent;
-    border-top: 18px solid #8b5a2b;
+    width: 90%;
+    height: 30px;
+    background: radial-gradient(ellipse, rgba(70,150,190,0.35), transparent 70%);
+    border-radius: 50%;
+  }
+  @keyframes bobIce {
+    0%, 100% { transform: translateX(-50%) translateY(0) rotate(-0.6deg); }
+    50% { transform: translateX(-50%) translateY(4px) rotate(0.6deg); }
   }
 
+  /* ---- СЛЕДЫ ---- */
+  .footprint {
+    position: absolute;
+    bottom: 0;
+    font-size: 0.9rem;
+    opacity: 0;
+    animation: fadeFoot 4s ease-out forwards;
+    z-index: 2;
+  }
+  @keyframes fadeFoot {
+    0%, 20% { opacity: 0.6; }
+    100% { opacity: 0; }
+  }
+
+  /* ---- ПИНГВИН ---- */
+  .penguin-wrap {
+    position: absolute;
+    bottom: calc(8% + clamp(50px, 10vw, 85px));
+    left: 50%;
+    z-index: 4;
+    cursor: pointer;
+    transform-origin: bottom center;
+    animation: waddle 0.9s ease-in-out infinite;
+    transition: filter 0.3s;
+  }
+  .penguin-wrap:hover { filter: drop-shadow(0 0 12px rgba(255,180,210,0.9)); }
+
+  /* Раскачка влево-вправо */
+  @keyframes waddle {
+    0%, 100% { transform: translateX(-50%) rotate(-6deg) translateY(0); }
+    25%      { transform: translateX(-50%) rotate(0deg) translateY(-4px); }
+    50%      { transform: translateX(-50%) rotate(6deg) translateY(0); }
+    75%      { transform: translateX(-50%) rotate(0deg) translateY(-4px); }
+  }
+
+  /* Ходьба вдоль льдины */
+  .penguin-wrap.walking {
+    animation: walkAcross 12s ease-in-out infinite, waddle 0.9s ease-in-out infinite;
+  }
+  @keyframes walkAcross {
+    0%   { left: 32%; }
+    50%  { left: 68%; }
+    100% { left: 32%; }
+  }
+
+  /* Подпрыгивание при клике */
+  .penguin-wrap.jump {
+    animation: jumpUp 0.6s ease, waddle 0.9s ease-in-out infinite 0.6s;
+  }
+  @keyframes jumpUp {
+    0%   { transform: translateX(-50%) rotate(0deg) translateY(0) scale(1); }
+    30%  { transform: translateX(-50%) rotate(-10deg) translateY(-45px) scale(1.05); }
+    60%  { transform: translateX(-50%) rotate(8deg) translateY(-20px) scale(1.02); }
+    100% { transform: translateX(-50%) rotate(0deg) translateY(0) scale(1); }
+  }
+
+  .penguin {
+    width: clamp(130px, 30vw, 200px);
+    height: auto;
+    filter: drop-shadow(0 8px 10px rgba(40,90,120,0.25));
+    display: block;
+  }
+
+  /* Моргание */
+  .eye-closed { opacity: 0; transition: opacity 0.08s; }
+  .blink .eye-open { opacity: 0; }
+  .blink .eye-closed { opacity: 1; }
+
+  /* ---- ТАБЛИЧКА ---- */
+  .sign {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%) scale(0) rotate(-15deg);
+    transform-origin: bottom center;
+    margin-bottom: 8px;
+    background: linear-gradient(180deg, #fff8dc 0%, #ffe9a8 100%);
+    border: 4px solid #b8791f;
+    border-radius: 14px;
+    padding: 12px 20px;
+    font-size: clamp(0.85rem, 2.6vw, 1.25rem);
+    font-weight: bold;
+    color: #d6336c;
+    white-space: nowrap;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2), inset 0 2px 0 #fff;
+    transition: transform 0.45s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 10;
+  }
+  /* Держатели таблички */
+  .sign::after {
+    content: '';
+    position: absolute;
+    bottom: -22px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 14px solid transparent;
+    border-right: 14px solid transparent;
+    border-top: 22px solid #b8791f;
+  }
   .sign::before {
     content: '';
     position: absolute;
-    bottom: -13px;
+    bottom: -15px;
     left: 50%;
     transform: translateX(-50%);
-    width: 0;
-    height: 0;
-    border-left: 11px solid transparent;
-    border-right: 11px solid transparent;
-    border-top: 14px solid #fff8dc;
+    width: 0; height: 0;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-top: 16px solid #ffe9a8;
     z-index: 1;
   }
 
-  .penguin-container.active .sign {
+  .penguin-wrap.show-sign .sign {
     transform: translateX(-50%) scale(1) rotate(-3deg);
     opacity: 1;
   }
 
+  /* ---- ПОЦЕЛУЙЧИКИ ---- */
   .kiss {
     position: fixed;
-    font-size: 2rem;
     pointer-events: none;
     z-index: 100;
     animation: floatUp 3s ease-out forwards;
+    will-change: transform, opacity;
   }
-
   @keyframes floatUp {
     0% {
       transform: translate(0, 0) scale(0) rotate(0deg);
       opacity: 0;
     }
     20% {
-      transform: translate(var(--dx), -50px) scale(1.2) rotate(15deg);
+      transform: translate(var(--dx), -60px) scale(1.3) rotate(15deg);
       opacity: 1;
     }
     100% {
-      transform: translate(var(--dx2), -300px) scale(0.5) rotate(var(--rot));
+      transform: translate(var(--dx2), -320px) scale(0.4) rotate(var(--rot));
       opacity: 0;
     }
   }
 
-  .ground {
+  /* ---- ЛЬДИНКИ-ОСКОЛКИ ПРИ ПРЫЖКЕ ---- */
+  .sparkle {
     position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 120px;
-    background: linear-gradient(180deg, #ffffff 0%, #e8f4f8 100%);
-    border-radius: 50% 50% 0 0 / 40px 40px 0 0;
-    box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
-    z-index: 1;
+    pointer-events: none;
+    z-index: 90;
+    animation: sparkOut 0.8s ease-out forwards;
+  }
+  @keyframes sparkOut {
+    0% { transform: scale(0) rotate(0deg); opacity: 1; }
+    100% { transform: scale(1.5) translate(var(--sx), var(--sy)) rotate(180deg); opacity: 0; }
   }
 </style>
 </head>
 <body>
 
-<h1>🐧 Нажми на пингвинёнка!</h1>
-<p class="hint">Он кое-что хочет тебе сказать...</p>
+<h1>🐧 Познакомься с пингвинёнком!</h1>
+<p class="hint">Нажми на него — он кое-что скажет 💕</p>
 
-<div class="penguin-container" id="penguinContainer">
-  <div class="sign">Марина, ты прекрасна! 💖</div>
-  <svg class="penguin" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">
-    <!-- Тело -->
-    <ellipse cx="100" cy="160" rx="65" ry="75" fill="#2c3e50"/>
-    <!-- Живот -->
-    <ellipse cx="100" cy="170" rx="45" ry="60" fill="#ffffff"/>
-    <!-- Голова -->
-    <circle cx="100" cy="80" r="50" fill="#2c3e50"/>
-    <!-- Лицо -->
-    <ellipse cx="100" cy="90" rx="35" ry="30" fill="#ffffff"/>
-    <!-- Ласты -->
-    <ellipse cx="40" cy="170" rx="15" ry="40" fill="#2c3e50" transform="rotate(15 40 170)"/>
-    <ellipse cx="160" cy="170" rx="15" ry="40" fill="#2c3e50" transform="rotate(-15 160 170)"/>
-    <!-- Лапки -->
-    <ellipse cx="75" cy="230" rx="20" ry="10" fill="#f39c12"/>
-    <ellipse cx="125" cy="230" rx="20" ry="10" fill="#f39c12"/>
-    <!-- Глаза -->
-    <circle cx="82" cy="80" r="8" fill="#2c3e50"/>
-    <circle cx="118" cy="80" r="8" fill="#2c3e50"/>
-    <circle cx="84" cy="78" r="3" fill="#ffffff"/>
-    <circle cx="120" cy="78" r="3" fill="#ffffff"/>
-    <!-- Клюв -->
-    <polygon points="100,95 90,110 110,110" fill="#f39c12"/>
-    <!-- Щёчки -->
-    <ellipse cx="70" cy="95" rx="8" ry="5" fill="#ffb6c1" opacity="0.7"/>
-    <ellipse cx="130" cy="95" rx="8" ry="5" fill="#ffb6c1" opacity="0.7"/>
-    <!-- Румянец -->
-    <circle cx="60" cy="105" r="4" fill="#ff6b9d" opacity="0.5"/>
-    <circle cx="140" cy="105" r="4" fill="#ff6b9d" opacity="0.5"/>
-  </svg>
+<div class="scene" id="scene">
+  <div class="ice"></div>
+
+  <div class="penguin-wrap walking" id="penguinWrap">
+    <div class="sign">Марина, ты прекрасна! 💖</div>
+
+    <svg class="penguin" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="bodyGrad" cx="40%" cy="30%">
+          <stop offset="0%" stop-color="#4a5f75"/>
+          <stop offset="100%" stop-color="#22303f"/>
+        </radialGradient>
+        <radialGradient id="bellyGrad" cx="50%" cy="40%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="100%" stop-color="#e8f2f8"/>
+        </radialGradient>
+        <radialGradient id="cheekGrad" cx="50%" cy="50%">
+          <stop offset="0%" stop-color="#ff9ec4"/>
+          <stop offset="100%" stop-color="#ffb6c1" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <!-- Лапки -->
+      <ellipse cx="72" cy="228" rx="22" ry="11" fill="#ff9f1c"/>
+      <ellipse cx="128" cy="228" rx="22" ry="11" fill="#ff9f1c"/>
+      <ellipse cx="72" cy="226" rx="15" ry="7" fill="#ffb84d"/>
+      <ellipse cx="128" cy="226" rx="15" ry="7" fill="#ffb84d"/>
+
+      <!-- Тело -->
+      <ellipse cx="100" cy="160" rx="66" ry="76" fill="url(#bodyGrad)"/>
+
+      <!-- Живот -->
+      <ellipse cx="100" cy="168" rx="46" ry="62" fill="url(#bellyGrad)"/>
+
+      <!-- Ласты -->
+      <ellipse cx="36" cy="165" rx="14" ry="42" fill="#22303f" transform="rotate(18 36 165)"/>
+      <ellipse cx="164" cy="165" rx="14" ry="42" fill="#22303f" transform="rotate(-18 164 165)"/>
+
+      <!-- Голова -->
+      <circle cx="100" cy="78" r="52" fill="url(#bodyGrad)"/>
+
+      <!-- Лицо (маска) -->
+      <ellipse cx="100" cy="86" rx="38" ry="34" fill="#f5fafd"/>
+
+      <!-- Брови -->
+      <path d="M68 60 Q78 54 88 60" stroke="#22303f" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M112 60 Q122 54 132 60" stroke="#22303f" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+      <!-- Глаза -->
+      <g class="eye-open">
+        <circle cx="82" cy="80" r="9" fill="#1a2430"/>
+        <circle cx="118" cy="80" r="9" fill="#1a2430"/>
+        <circle cx="85" cy="77" r="3.5" fill="#fff"/>
+        <circle cx="121" cy="77" r="3.5" fill="#fff"/>
+        <circle cx="80" cy="83" r="1.5" fill="#fff"/>
+        <circle cx="116" cy="83" r="1.5" fill="#fff"/>
+      </g>
+      <g class="eye-closed">
+        <path d="M73 80 Q82 74 91 80" stroke="#1a2430" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M109 80 Q118 74 127 80" stroke="#1a2430" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </g>
+
+      <!-- Щёчки -->
+      <ellipse cx="68" cy="94" rx="12" ry="8" fill="url(#cheekGrad)"/>
+      <ellipse cx="132" cy="94" rx="12" ry="8" fill="url(#cheekGrad)"/>
+
+      <!-- Клювик -->
+      <path d="M100 92 Q90 108 100 112 Q110 108 100 92 Z" fill="#ff9f1c"/>
+      <path d="M100 92 Q94 106 100 112" stroke="#e07b00" stroke-width="1.5" fill="none" opacity="0.6"/>
+
+      <!-- Ротик (улыбка) -->
+      <path d="M88 118 Q100 126 112 118" stroke="#e07b00" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+      <!-- Хохолок -->
+      <path d="M88 30 Q92 18 100 22 Q108 16 112 30" fill="#22303f"/>
+    </svg>
+  </div>
 </div>
 
-<div class="ground"></div>
-
 <script>
-  const container = document.getElementById('penguinContainer');
-  const kissEmojis = ['💋', '😘', '💖', '❤️', '💕', '🥰', '💗', '💓', '😍', '💘'];
-  let active = false;
+  const scene = document.getElementById('scene');
+  const wrap = document.getElementById('penguinWrap');
+  const kissEmojis = ['💋','😘','💖','❤️','💕','🥰','💗','💓','😍','💘','💞'];
+  let lastFootprint = 0;
 
-  function spawnKisses() {
-    const count = 12 + Math.floor(Math.random() * 6);
-    for (let i = 0; i < count; i++) {
-      setTimeout(() => {
-        const kiss = document.createElement('div');
-        kiss.className = 'kiss';
-        kiss.textContent = kissEmojis[Math.floor(Math.random() * kissEmojis.length)];
-        
-        // Позиция по всему экрану
-        const startX = Math.random() * window.innerWidth;
-        const startY = window.innerHeight * 0.5 + Math.random() * window.innerHeight * 0.4;
-        
-        kiss.style.left = startX + 'px';
-        kiss.style.top = startY + 'px';
-        kiss.style.setProperty('--dx', (Math.random() - 0.5) * 150 + 'px');
-        kiss.style.setProperty('--dx2', (Math.random() - 0.5) * 300 + 'px');
-        kiss.style.setProperty('--rot', (Math.random() - 0.5) * 720 + 'deg');
-        kiss.style.fontSize = (1.5 + Math.random() * 2) + 'rem';
-        
-        document.body.appendChild(kiss);
-        
-        setTimeout(() => kiss.remove(), 3000);
-      }, i * 80);
+  /* ---------- ФОН: ОБЛАКА ---------- */
+  function makeClouds() {
+    for (let i = 0; i < 4; i++) {
+      const c = document.createElement('div');
+      c.className = 'cloud';
+      const w = 80 + Math.random() * 90;
+      c.style.width = w + 'px';
+      c.style.height = w * 0.35 + 'px';
+      c.style.top = (5 + Math.random() * 35) + '%';
+      c.style.animationDuration = (35 + Math.random() * 30) + 's';
+      c.style.animationDelay = (-Math.random() * 40) + 's';
+      document.body.appendChild(c);
     }
   }
 
-  function activate() {
-    if (active) return;
-    active = true;
-    container.classList.add('active');
+  /* ---------- ФОН: СНЕЖИНКИ ---------- */
+  function makeSnow() {
+    for (let i = 0; i < 30; i++) {
+      const s = document.createElement('div');
+      s.className = 'snow';
+      s.textContent = '❄';
+      s.style.left = Math.random() * 100 + '%';
+      s.style.fontSize = (0.5 + Math.random() * 1) + 'rem';
+      s.style.animationDuration = (7 + Math.random() * 8) + 's';
+      s.style.animationDelay = (-Math.random() * 12) + 's';
+      s.style.opacity = 0.4 + Math.random() * 0.5;
+      document.body.appendChild(s);
+    }
+  }
+
+  /* ---------- СЛЕДЫ НА ЛЬДИНЕ ---------- */
+  function makeFootprint() {
+    const now = Date.now();
+    if (now - lastFootprint < 450) return;
+    lastFootprint = now;
+
+    const fp = document.createElement('div');
+    fp.className = 'footprint';
+    fp.textContent = '❄';
+    const rect = wrap.getBoundingClientRect();
+    const sceneRect = scene.getBoundingClientRect();
+    fp.style.left = (rect.left - sceneRect.left + rect.width / 2 - 6) + 'px';
+    fp.style.bottom = '10%';
+    scene.appendChild(fp);
+    setTimeout(() => fp.remove(), 4000);
+  }
+
+  /* ---------- МОРГАНИЕ ---------- */
+  const penguinSvg = wrap.querySelector('.penguin');
+  function blink() {
+    penguinSvg.classList.add('blink');
+    setTimeout(() => penguinSvg.classList.remove('blink'), 140);
+    setTimeout(blink, 2500 + Math.random() * 3500);
+  }
+
+  /* ---------- ПОЦЕЛУЙЧИКИ ---------- */
+  function spawnKisses() {
+    const count = 14 + Math.floor(Math.random() * 8);
+    const rect = wrap.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+
+    for (let i = 0; i < count; i++) {
+      setTimeout(() => {
+        const k = document.createElement('div');
+        k.className = 'kiss';
+        k.textContent = kissEmojis[Math.floor(Math.random() * kissEmojis.length)];
+
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 60 + Math.random() * 260;
+        const startX = cx + Math.cos(angle) * dist;
+        const startY = cy + Math.sin(angle) * dist * 0.6;
+
+        k.style.left = Math.min(Math.max(startX, 20), window.innerWidth - 40) + 'px';
+        k.style.top = Math.min(Math.max(startY, 60), window.innerHeight - 40) + 'px';
+        k.style.fontSize = (1.4 + Math.random() * 2) + 'rem';
+        k.style.setProperty('--dx', (Math.random() - 0.5) * 160 + 'px');
+        k.style.setProperty('--dx2', (Math.random() - 0.5) * 340 + 'px');
+        k.style.setProperty('--rot', (Math.random() - 0.5) * 720 + 'deg');
+
+        document.body.appendChild(k);
+        setTimeout(() => k.remove(), 3000);
+      }, i * 70);
+    }
+  }
+
+  /* ---------- ИСКОРКИ ПРИ ПРЫЖКЕ ---------- */
+  function spawnSparkles() {
+    const rect = wrap.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height * 0.7;
+    for (let i = 0; i < 10; i++) {
+      const s = document.createElement('div');
+      s.className = 'sparkle';
+      s.textContent = ['✨','⭐','❄','💫'][Math.floor(Math.random() * 4)];
+      s.style.left = cx + 'px';
+      s.style.top = cy + 'px';
+      s.style.fontSize = (0.8 + Math.random() * 1) + 'rem';
+      const a = Math.random() * Math.PI * 2;
+      const r = 40 + Math.random() * 90;
+      s.style.setProperty('--sx', Math.cos(a) * r + 'px');
+      s.style.setProperty('--sy', Math.sin(a) * r - 30 + 'px');
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 800);
+    }
+  }
+
+  /* ---------- КЛИК ---------- */
+  let busy = false;
+  function onPenguinClick(e) {
+    if (busy) return;
+    busy = true;
+
+    wrap.classList.add('jump', 'show-sign');
     spawnKisses();
-    
-    // Повторный эффект через время
-    setTimeout(() => {
-      if (container.classList.contains('active')) {
-        spawnKisses();
-      }
-    }, 800);
+    spawnSparkles();
 
     setTimeout(() => {
-      container.classList.remove('active');
-      active = false;
+      wrap.classList.remove('jump');
+    }, 600);
+
+    setTimeout(() => {
+      wrap.classList.remove('show-sign');
+      busy = false;
     }, 4000);
   }
 
-  container.addEventListener('click', activate);
-  container.addEventListener('touchstart', (e) => {
+  wrap.addEventListener('click', onPenguinClick);
+  wrap.addEventListener('touchstart', (e) => {
     e.preventDefault();
-    activate();
+    onPenguinClick(e);
   }, { passive: false });
+
+  /* ---------- СТАРТ ---------- */
+  makeClouds();
+  makeSnow();
+  setInterval(makeFootprint, 500);
+  setTimeout(blink, 1500);
 </script>
 
 </body>
